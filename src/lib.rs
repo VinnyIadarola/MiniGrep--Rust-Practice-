@@ -1,17 +1,18 @@
 
-pub fn search<'a>(query: &str, contents: &'a str) -> impl Iterator<Item = &'a str> {
-    return contents
-        .lines()
-        .filter(move |line| line.contains(query));
-    }
+pub fn search<'a>(query: &'a str, contents: &'a str, ignore_case: bool) -> impl Iterator<Item = &'a str> {
+
+    let str_transform = if !ignore_case {
+        |s: &str| {s.to_string()}
+    } else {
+        |s: &str| {s.to_lowercase()}
+    }; 
 
 
-pub fn search_case_insensitive<'a>(query: &str, contents: &'a str) -> impl Iterator<Item = &'a str> {
-    let query = query.to_lowercase();
-    
+    let query = str_transform(query);
+
     return contents
-        .lines()
-        .filter(move |line| line.to_lowercase().contains(&query.to_lowercase()));
+            .lines()
+            .filter(move |line: &&str| str_transform(line).contains(&query));
 }
 
 
@@ -32,7 +33,7 @@ BarBaz.";
 
         assert_eq!(
             vec!["foobar, baz, quuz."],
-            search(query, contents).collect::<Vec<&str>>(),
+            search(query, contents, false).collect::<Vec<&str>>(),
         );
     }
 
@@ -48,7 +49,7 @@ FooBarBaz.
 
         assert_eq!(
             vec!["foobar, baz, quuz.", "FooBarBaz."],
-            search_case_insensitive(query, contents).collect::<Vec<&str>>(),
+            search(query, contents, true).collect::<Vec<&str>>(),
         );
     }
 
